@@ -31,10 +31,4 @@ Spark组件包含Spark Core、Spark SQL、Spark Streaming、MLlib和GraphX等。
 * MLlib(机器学习):MLlib提供了常用机器学习算法的实现，包括聚类、分类、回归、协同过滤等，降低了机器学习的门槛，开发人员只要具备一定的理论知识就能进行机器学习方面的工作。
 * GraphX(图计算)：GraphX是Spark中用于图计算的API，可以认为是Pregel在Spark上的重写和优化，GraphX性能良好，拥有丰富的功能和运算符，能在海量数据上自如的运行复杂的图算法。
 
-应用场景                             时间跨度             其他框架                Spark组件
-复杂的批处理                         小时级             MapReduce、Hive          Spark Core
-基于历史数据的交互式查询              分钟级、秒级       Impala、Dremel、Drill     Spark SQL
-基于实时数据流的数据处理              毫秒级、秒级          Storm、S4              Spark Streaming
-基于历史数据的数据挖掘                --------             Mahout                  MLlib
-图结构数据的处理                      ---------         Pregel、Hama              GraphX
 
