@@ -184,6 +184,35 @@ data.repartition(partitionNum)
 
 ***
 
+***
+> WordCount实例图
+![WordCount实例](https://img2018.cnblogs.com/blog/1159083/201905/1159083-20190524165630634-598034795.jpg)
+
+`val file = "hdfs://mynode01:9000/opt/hello.txt"`\
+    `var conf = new SparkConf().setAppName("WordCount").setMaster("local[4]")`\
+    `conf.set("spark.testing.memory", "2147480000")`\
+    `var sc = new SparkContext(conf)`\
+    `var text = sc.textFile(file)`\
+    `var wordcount = text.flatMap(line=>line.split(" ")).map(word=>(word,1)).reduceByKey((a,b)=>a+b)`\
+    `wordcount.foreach(println)`
+
+### 5.5键值对RDD
+1 键值对RDD的创建
+***
+键值对RDD的创建方式主要有两种：(1)从文件中加载生成RDD (2)通过并行集合（数组）创建RDD\
+
+***
+> 从文件中加载生成RDD
+> 
+> textFile().map()或textFile().flatMap()
+> 
+> 通过并行集合生成RDD
+> 
+> parallelize().map或parallelize().flatMap()
+
+***
+
+
 
 
 
