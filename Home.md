@@ -174,7 +174,7 @@ data.repartition(partitionNum)
 
 ***
 > 自定义分区方法\
-> 
+> Spark提供了自带的哈希分区(HashPartitioner)与区域分区(RangePartitioner),能够满足大多说应用场景的需求。与此同时，Spark也支持自定义分区方式，即提供自定义的Partitioner对象来控制RDD的分区方式，从而利用领域知识进一步减少通信开销。其次，
 
 
 
