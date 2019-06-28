@@ -1,0 +1,188 @@
+# 一 spark设计与运行原理
+## 1 Spark简介
+Spark是由美国加州大学伯克利分校AMP实验室于2009年开发，是基于内存计算的大数据并行框架，可用于构建大型的、低延时的数据分析应用程序。2013年成为Apache下的开源项目，
+## 2 Spark特点
+* 运行速度快：Spark主要使用先进的有向无环图DAG执行引擎，以支持循环数据流和内存计算，基于内存的执行速度比Hadoop MapReduce快上百倍，基于磁盘的执行速度也能快十倍。
+* 容易使用：Spark支持Scala、Java、R和Python等语言，简洁的API设计有助于用户轻松构建并行程序，并且可以通过Spark Shell进行交互式编程。
+* 通用性：Spark提供了完整而强大的技术栈，包括SQL查询、流式计算、机器学习和图算法等组件，这些组件可以无缝整合在同一个应用中，足以应对复杂的计算。
+* 运行模式多样：Spark可以运行在独立的集群模式中，也可以运行于Hadoop上，并且可以访问HDFS、HBase、Cassandra和Hive等数据源。
+## 3 Spark生态
+大数据处理类型
+* 复杂的批量数据处理：时间跨度通常在数十分钟到数小时之间（Hadoop MapReduce）；
+* 基于历史数据的交互式查询：时间跨度通常在数十秒到数分钟之间(Impala,Hive)；
+* 基于实时数据流的数据处理：时间跨度通常在数百毫秒到数秒之间(Storm,Spark stream)。
+
+大数据框架存在的一些问题
+* 不同软件产生的数据格式不一样，因此无法做到数据无缝连接，需要进行格式转换;
+* 不同软件需要有不同的开发人员和维护人员，成本比较高;
+* 难以对同一个集群中各个系统进行统一资源调配。
+
+Spark的设计遵循了“一个软件栈满足不同应用场景”的理念，逐渐形成了一套完整的既能提供内存计算框架，也可以支持SQL即席查询、实时流式计算、机器学习和图计算。Spark可以部署在Yarn之上，同时支持批处理、交互式查询和流数据处理。
+
+Spark已经成为伯克利数据分析软件栈BDAS的重要组成部分。
+ ![](http://dblab.xmu.edu.cn/blog/wp-content/uploads/2016/10/%E5%9B%BE-BDAS%E6%9E%B6%E6%9E%84.jpg)
+
+                                   图1 BDAS架构
+
+Spark组件包含Spark Core、Spark SQL、Spark Streaming、MLlib和GraphX等。其功能具体如下：
+* Spark Core:它包含Spark最基础和最核心的功能，如内存计算、任务调度、部署模式和故障恢复、存储管理等，主要面向批数据处理。Spark Core建立在统一的抽象RDD之上，使其可以以一致的方式应对不同的大数据处理场景；需要注意的是，Spark Core通常被简称为Spark。
+* Spark SQL:Spark SQL是用于结构化数据处理的组件，允许开发人员直接处理RDD,同时也可查询Hive、Hbase等外部数据源。Spark SQL的一个重要特点是其能够统一处理关系表和RDD，使得开发人员不需要自己编写Spark应用程序，开发人员可以轻松地使用SQL命令进行查询，并进行复杂的数据分析。
+* Spark Streaming:Spark Streaming是一种流计算框架，可以支持高吞吐量，可容错处理的实时流数据处理，其核心思路就是将流数据分解成一系列短小的批处理作业，每个短小的批处理作业可以使用Spark Core进行快速处理。Spark Streaming支持多种数据输入源，如Kafka、Flume和Tcp套接字等。
+* MLlib(机器学习):MLlib提供了常用机器学习算法的实现，包括聚类、分类、回归、协同过滤等，降低了机器学习的门槛，开发人员只要具备一定的理论知识就能进行机器学习方面的工作。
+* GraphX(图计算)：GraphX是Spark中用于图计算的API，可以认为是Pregel在Spark上的重写和优化，GraphX性能良好，拥有丰富的功能和运算符，能在海量数据上自如的运行复杂的图算法。
+
+## 4 RDD的设计与原理
+
+
+## 5 RDD编程基础
+### 5.1 创建RDD
+textFile函数
+spark通过textFile函数从文件系统加载数据到内存并创建RDD,该方法把文件的URI作为参数，这个参数可以是本地文件系统或分布式文件系统，从文件中读取到的每一行内容都成为RDD中的一个元素。\
+val lines = sc.textFile("D:/out.txt")\
+输出 lines: org.apache.spark.rdd.RDD[String] = D:/out.txt MapPartitionsRDD[1] at textFile at <console>:24
+
+parallelize函数\
+通过并行集合数组创建RDD\
+var array = Array(1,2,3,4,5)\
+输出array: Array[Int] = Array(1, 2, 3, 4, 5)\
+var rdd = sc.parallelize(array)\
+输出rdd: org.apache.spark.rdd.RDD[Int] = ParallelCollectionRDD[8] at parallelize at <console>:26\
+
+### 5.2 RDD操作
+RDD的操作包括转换和行动操作
+（1）转换操作\
+每一次转换都会生成不同的RDD,供给下一个操作使用，RDD的转换是惰性的，在转换过程中不会发生计算，只有当行动开始时，才会发生真正的计算。
+常用的RDD转换API\
+操作                                                    含义
+
+***
+> filter(func)                       筛选出满足函数func的元素，并返回一个新的数据集
+
+***
+> map(func)                          将每个元素传递到func中，并将结果返回成一个新的数据集
+
+***
+> flatMap(func)                      与map()相似，但每个输入元素都可以映射到0到多个输出结果
+***
+> groupByKey()                       应用于（K,V）键值对的数据集时，返回一个新的(K,Iterable)形式的数据集
+
+***
+> reduceByKey(func)                  应用于(K,V)键值对的数据集时，返回一个新的(K,V)形式的数据集，其中每个值是将每个key传递到函数func中进行聚合后的结果
+
+filter函数\
+var file = sc.textFile("D:/hadoop/spark/hello.txt")\
+输出file: org.apache.spark.rdd.RDD[String] = D:/hadoop/spark/hello.txt MapPartitionsRDD[13] at textFile at <console>:24\
+var rdd = file.filter(line=>line.contains("spark"))\
+输出rdd: org.apache.spark.rdd.RDD[String] = MapPartitionsRDD[14] at filter at <console>:25\
+rdd.foreach(println)\
+输出\
+spark\
+spark1\
+jhelewrwespark\
+
+map函数\
+var file = sc.textFile("D:/hadoop/spark/hello.txt")\
+输出file: org.apache.spark.rdd.RDD[String] = D:/hadoop/spark/hello.txt MapPartitionsRDD[13] at textFile at <console>:24\
+ var rdd2 = file.map(line=>line+"123")\
+输出rdd2: org.apache.spark.rdd.RDD[String] = MapPartitionsRDD[15] at map at <console>:25\
+rdd2.foreach(println)\
+输出\
+sfuhfd        sf123\
+sdfsiows123\
+spark1123\
+soar123\
+.........\
+
+但是file.map(line=>line.split(" "))中，line.split(" ")每行筛选出的元素会形成Array对象\
+
+flatMap函数\
+flatMap函数经过----->map过程形成Array对象-------->flat过程将每个Array中的元素转换成RDD中的元素\
+
+groupByKey函数\
+groupByKey函数应用于（K，v）键值对的数据集
+如数据集\
+("hadoop",1),("is",1),("hadoop",1),("is",1)\
+生成的rdd数据\
+("hadoop",(1,1)),("is",(1,1))\
+
+reduceByKey函数\
+它也是应用于(K,V)形式的数据集，并返回(K,V)形式的数据集。\
+reduceByKey((a,b)=>a+b)
+原始数据("hadoop",1),("is",1),("hadoop",1),("is",1)--->归并为("hadoop",(1,1)),("is",(1,1))--->通过(a,b)=>a+b筛选形成新数据集("hadoop",2),("is",2)
+
+
+### 5.3行动操作
+行动操作是真正发生计算的地方。\
+常用的行动操作API\
+
+***
+> count() 返回数据集中的元素个数
+
+***
+> collect() 以数组的形式返回数据集中的所有元素
+
+***
+> first() 返回数据集中的第一个元素
+
+***
+> take(n) 以数组的方式返回数据集中的前n个元素
+
+***
+reduce(func) 通过函数func(输入两个参数) 
+
+***
+> foreach(func) 将数据集中的每个元素传递给func
+
+
+
+### 5.3持久化
+在spark中，RDD采用惰性求值的机制，每次遇到行动操作都会从头开始执行计算。每次调用行动操作，都会触发一次从头开始的计算，这对于迭代计算代价是很大的，因为迭代计算经常会多次重复使用同一组数据。解决方法就是通过持久化来避免重复计算的开销。
+
+***
+> 具体方法就是使用persist()方法，对RDD标记为持久化，出现persist()的地方，并不会马上计算生成RDD并把它持久化，而是要等到第一个行动操作触发真正计算以后，才会把计算结果持久化，持久化后的RDD会被保留在计算节点的内存中，被后续的行动操作重复使用。
+
+***
+> persist持久化级别\
+> persist(MEMORY_ONLY)：表示将RDD作为反序列化的对象存储于JVM中，如果内存不足，就要按照LRU原则替换缓存中的内容。\
+> persist(MEMORY_AND_DISK)：表示将RDD作为反序列化的对象存储在JVM中，如果内存不足，超出的分区将会被存放在磁盘上>\
+> 一般使用cache()方法时，会调用persist(MEMORY_ONLY)方法。
+
+***
+
+### 5.4分区
+分区的作用\
+RDD是弹性分布式数据集，通常RDD很大，会被分成很多个分区，分别保存在不同的节点上。对RDD进行分区，目的是增加并行度，让计算向数据靠拢，减少了网络开销。\
+
+***
+> 分区原则
+
+***
+> RDD分区的一个原则就是使分区的个数尽量等于集群中的CPU核心数目。对于不同的Spark部署模式，都可以设置分区数目spark.default.parallelism这个参数的值，来配置默认的分区数。
+
+***
+> Spark部署模式
+> Local模式：默认为本地机器的CPU数目，若设置了local[N]，则默认为N;\
+> Standalone或YARN模式：在集群中所有CPU核心数目总和和2取较大者为默认值;\
+> Mesos模式：默认分区数为8\
+
+***
+手动设置分区数目\
+sc.textFile(url,partitionNum)\
+sc.parallelize(url,partitionNum) 这个函数若没有指定分区数时，会采用min(default,2)的算法设置分区\
+使用repartition()方法重新设置分区个数\
+data.repartition(partitionNum)
+
+***
+> 自定义分区方法\
+> 
+
+
+
+
+
+
+
+
+
+
+
