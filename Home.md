@@ -31,11 +31,11 @@ Spark组件包含Spark Core、Spark SQL、Spark Streaming、MLlib和GraphX等。
 * MLlib(机器学习):MLlib提供了常用机器学习算法的实现，包括聚类、分类、回归、协同过滤等，降低了机器学习的门槛，开发人员只要具备一定的理论知识就能进行机器学习方面的工作。
 * GraphX(图计算)：GraphX是Spark中用于图计算的API，可以认为是Pregel在Spark上的重写和优化，GraphX性能良好，拥有丰富的功能和运算符，能在海量数据上自如的运行复杂的图算法。
 
-## 4 RDD的设计与原理
+# 二 RDD的设计与原理
 
 
-## 5 RDD编程基础
-### 5.1 创建RDD
+## 1 RDD编程基础
+### 1.1 创建RDD
 textFile函数
 spark通过textFile函数从文件系统加载数据到内存并创建RDD,该方法把文件的URI作为参数，这个参数可以是本地文件系统或分布式文件系统，从文件中读取到的每一行内容都成为RDD中的一个元素。\
 val lines = sc.textFile("D:/out.txt")\
@@ -48,7 +48,7 @@ var array = Array(1,2,3,4,5)\
 var rdd = sc.parallelize(array)\
 输出rdd: org.apache.spark.rdd.RDD[Int] = ParallelCollectionRDD[8] at parallelize at <console>:26\
 
-### 5.2 RDD操作
+### 1.2 RDD操作
 RDD的操作包括转换和行动操作
 （1）转换操作\
 每一次转换都会生成不同的RDD,供给下一个操作使用，RDD的转换是惰性的，在转换过程中不会发生计算，只有当行动开始时，才会发生真正的计算。
@@ -111,7 +111,7 @@ reduceByKey((a,b)=>a+b)
 原始数据("hadoop",1),("is",1),("hadoop",1),("is",1)--->归并为("hadoop",(1,1)),("is",(1,1))--->通过(a,b)=>a+b筛选形成新数据集("hadoop",2),("is",2)
 
 
-### 5.3行动操作
+### 1.3行动操作
 行动操作是真正发生计算的地方。\
 常用的行动操作API\
 
@@ -135,7 +135,7 @@ reduce(func) 通过函数func(输入两个参数)
 
 
 
-### 5.3持久化
+### 1.4持久化
 在spark中，RDD采用惰性求值的机制，每次遇到行动操作都会从头开始执行计算。每次调用行动操作，都会触发一次从头开始的计算，这对于迭代计算代价是很大的，因为迭代计算经常会多次重复使用同一组数据。解决方法就是通过持久化来避免重复计算的开销。
 
 ***
@@ -149,7 +149,7 @@ reduce(func) 通过函数func(输入两个参数)
 
 ***
 
-### 5.4分区
+### 1.5分区
 分区的作用\
 RDD是弹性分布式数据集，通常RDD很大，会被分成很多个分区，分别保存在不同的节点上。对RDD进行分区，目的是增加并行度，让计算向数据靠拢，减少了网络开销。\
 
@@ -196,7 +196,7 @@ data.repartition(partitionNum)
     `var wordcount = text.flatMap(line=>line.split(" ")).map(word=>(word,1)).reduceByKey((a,b)=>a+b)`\
     `wordcount.foreach(println)`
 
-### 5.5键值对RDD
+### 1.6键值对RDD
 1 键值对RDD的创建
 ***
 键值对RDD的创建方式主要有两种：(1)从文件中加载生成RDD (2)通过并行集合（数组）创建RDD\
@@ -211,6 +211,22 @@ data.repartition(partitionNum)
 > parallelize().map或parallelize().flatMap()
 
 ***
+
+### 1.7常用的键值对转换操作
+
+***
+> reduceByKey(func)\
+> 使用func函数合并具有相同键的值。\
+reduceByKey与groupByKey不同，reduceByKey对每个key对应的值的聚合，而groupByKey生成的是(key,value-list)
+***
+> groupByKey()\
+> 对相同的键进行分组\
+例("hadoop",1)，("spark",2),("hadoop",3)，("spark",1)分组后为("hadoop",(1,3))，("spark",(1,2))
+
+***
+> keys
+> 
+
 
 
 
