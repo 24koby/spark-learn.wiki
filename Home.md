@@ -174,7 +174,17 @@ data.repartition(partitionNum)
 
 ***
 > 自定义分区方法\
-> Spark提供了自带的哈希分区(HashPartitioner)与区域分区(RangePartitioner),能够满足大多说应用场景的需求。与此同时，Spark也支持自定义分区方式，即提供自定义的Partitioner对象来控制RDD的分区方式，从而利用领域知识进一步减少通信开销。其次，
+> Spark提供了自带的哈希分区(HashPartitioner)与区域分区(RangePartitioner),能够满足大多说应用场景的需求。与此同时，Spark也支持自定义分区方式，即提供自定义的Partitioner对象来控制RDD的分区方式，从而利用领域知识进一步减少通信开销。其次，Spark的分区函数针对的是(key,value)类型的RDD,也就是说，RDD的每个元素都是(key,value)类型，分区函数根据key进行分区。因此对于非(key,value)类型的RDD进行分区，需要先把RDD转换为(key,value)类型，再进行分区。\
+
+***
+> 自定义分区类需要继承org.apache.spark.Partitioner类,实现下面三个方法\
+> numPartitions:Int  返回创建出来的分区数\
+> getPartition(key:Any):Int 返回给定键的分区编号（0~numPartitions-1）\
+> equals()：java判断相等性的标准方法\
+
+***
+
+
 
 
 
