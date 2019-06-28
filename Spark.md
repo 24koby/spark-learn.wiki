@@ -34,8 +34,85 @@ Spark组件包含Spark Core、Spark SQL、Spark Streaming、MLlib和GraphX等。
 ## 4 RDD的设计与原理
 
 
-## 4.1 RDD编程基础
-spark通过textFile函数从文件系统加载数据创建RDD,该方法把文件的URI作为参数，这个参数可以是本地文件系统或分布式文件系统
-val lines = sc.textFile("D:/out.txt")
+## 5 RDD编程基础
+### 5.1 创建RDD
+textFile函数
+spark通过textFile函数从文件系统加载数据到内存并创建RDD,该方法把文件的URI作为参数，这个参数可以是本地文件系统或分布式文件系统，从文件中读取到的每一行内容都成为RDD中的一个元素。\
+val lines = sc.textFile("D:/out.txt")\
 输出 lines: org.apache.spark.rdd.RDD[String] = D:/out.txt MapPartitionsRDD[1] at textFile at <console>:24
+
+parallelize函数\
+通过并行集合数组创建RDD\
+var array = Array(1,2,3,4,5)\
+输出array: Array[Int] = Array(1, 2, 3, 4, 5)\
+var rdd = sc.parallelize(array)\
+输出rdd: org.apache.spark.rdd.RDD[Int] = ParallelCollectionRDD[8] at parallelize at <console>:26\
+
+### 5.2 RDD操作
+RDD的操作包括转换和行动操作
+（1）转换操作\
+每一次转换都会生成不同的RDD,供给下一个操作使用，RDD的转换是惰性的，在转换过程中不会发生计算，只有当行动开始时，才会发生真正的计算。
+常用的RDD转换API\
+操作                                                    含义
+
+***
+> filter(func)                       筛选出满足函数func的元素，并返回一个新的数据集
+
+***
+> map(func)                          将每个元素传递到func中，并将结果返回成一个新的数据集
+
+***
+> flatMap(func)                      与map()相似，但每个输入元素都可以映射到0到多个输出结果
+***
+> groupByKey()                       应用于（K,V）键值对的数据集时，返回一个新的(K,Iterable)形式的数据集
+
+***
+> reduceByKey(func)                  应用于(K,V)键值对的数据集时，返回一个新的(K,V)形式的数据集，其中每个值是将每个key传递到函数func中进行聚合后的结果
+
+filter函数\
+var file = sc.textFile("D:/hadoop/spark/hello.txt")\
+输出file: org.apache.spark.rdd.RDD[String] = D:/hadoop/spark/hello.txt MapPartitionsRDD[13] at textFile at <console>:24\
+var rdd = file.filter(line=>line.contains("spark"))\
+输出rdd: org.apache.spark.rdd.RDD[String] = MapPartitionsRDD[14] at filter at <console>:25\
+rdd.foreach(println)\
+输出\
+spark\
+spark1\
+jhelewrwespark\
+
+map函数\
+var file = sc.textFile("D:/hadoop/spark/hello.txt")\
+输出file: org.apache.spark.rdd.RDD[String] = D:/hadoop/spark/hello.txt MapPartitionsRDD[13] at textFile at <console>:24\
+ var rdd2 = file.map(line=>line+"123")\
+输出rdd2: org.apache.spark.rdd.RDD[String] = MapPartitionsRDD[15] at map at <console>:25\
+rdd2.foreach(println)\
+输出\
+sfuhfd        sf123\
+sdfsiows123\
+spark1123\
+soar123\
+.........\
+
+但是file.map(line=>line.split(" "))中，line.split(" ")每行筛选出的元素会形成Array对象\
+
+flatMap函数\
+flatMap函数经过----->map过程形成Array对象-------->flat过程将每个Array中的元素转换成RDD中的元素\
+
+groupByKey函数\
+groupByKey函数应用于（K，v）键值对的数据集
+如数据集\
+("hadoop",1),("is",1),("hadoop",1),("is",1)\
+生成的rdd数据\
+("hadoop",(1,1)),("is",(1,1))\
+
+reduceByKey函数\
+它也是应用于(K,V)形式的数据集，并返回(K,V)形式的数据集。\
+reduceByKey((a,b)=>a+b)
+原始数据("hadoop",1),("is",1),("hadoop",1),("is",1)--->归并为("hadoop",(1,1)),("is",(1,1))--->通过(a,b)=>a+b筛选形成新数据集("hadoop",2),("is",2)
+
+
+
+
+
+
 
