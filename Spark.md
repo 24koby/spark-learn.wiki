@@ -34,3 +34,8 @@ Spark组件包含Spark Core、Spark SQL、Spark Streaming、MLlib和GraphX等。
 ## 4 RDD的设计与原理
 
 
+## 4.1 RDD编程基础
+spark通过textFile函数从文件系统加载数据创建RDD,该方法把文件的URI作为参数，这个参数可以是本地文件系统或分布式文件系统
+val lines = sc.textFile("D:/out.txt")
+输出 lines: org.apache.spark.rdd.RDD[String] = D:/out.txt MapPartitionsRDD[1] at textFile at <console>:24
+
