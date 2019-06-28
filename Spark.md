@@ -130,6 +130,54 @@ reduceByKey((a,b)=>a+b)
 ***
 reduce(func) 通过函数func(输入两个参数) 
 
+***
+> foreach(func) 将数据集中的每个元素传递给func
+
+
+
+### 5.3持久化
+在spark中，RDD采用惰性求值的机制，每次遇到行动操作都会从头开始执行计算。每次调用行动操作，都会触发一次从头开始的计算，这对于迭代计算代价是很大的，因为迭代计算经常会多次重复使用同一组数据。解决方法就是通过持久化来避免重复计算的开销。
+
+***
+> 具体方法就是使用persist()方法，对RDD标记为持久化，出现persist()的地方，并不会马上计算生成RDD并把它持久化，而是要等到第一个行动操作触发真正计算以后，才会把计算结果持久化，持久化后的RDD会被保留在计算节点的内存中，被后续的行动操作重复使用。
+
+***
+> persist持久化级别\
+> persist(MEMORY_ONLY)：表示将RDD作为反序列化的对象存储于JVM中，如果内存不足，就要按照LRU原则替换缓存中的内容。\
+> persist(MEMORY_AND_DISK)：表示将RDD作为反序列化的对象存储在JVM中，如果内存不足，超出的分区将会被存放在磁盘上>\
+> 一般使用cache()方法时，会调用persist(MEMORY_ONLY)方法。
+
+***
+
+### 5.4分区
+分区的作用\
+RDD是弹性分布式数据集，通常RDD很大，会被分成很多个分区，分别保存在不同的节点上。对RDD进行分区，目的是增加并行度，让计算向数据靠拢，减少了网络开销。\
+
+***
+> 分区原则
+
+***
+> RDD分区的一个原则就是使分区的个数尽量等于集群中的CPU核心数目。对于不同的Spark部署模式，都可以设置分区数目spark.default.parallelism这个参数的值，来配置默认的分区数。
+
+***
+> Spark部署模式
+> Local模式：默认为本地机器的CPU数目，若设置了local[N]，则默认为N;\
+> Standalone或YARN模式：在集群中所有CPU核心数目总和和2取较大者为默认值;\
+> Mesos模式：默认分区数为8\
+
+***
+手动设置分区数目\
+sc.textFile(url,partitionNum)\
+sc.parallelize(url,partitionNum) 这个函数若没有指定分区数时，会采用min(default,2)的算法设置分区\
+使用repartition()方法重新设置分区个数\
+data.repartition(partitionNum)
+
+***
+> 自定义分区方法\
+> 
+
+
+
 
 
 
