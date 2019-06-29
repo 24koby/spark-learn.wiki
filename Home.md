@@ -224,8 +224,39 @@ reduceByKey与groupByKey不同，reduceByKey对每个key对应的值的聚合，
 例("hadoop",1)，("spark",2),("hadoop",3)，("spark",1)分组后为("hadoop",(1,3))，("spark",(1,2))
 
 ***
-> keys
+> keys\
+> 返回RDD中（K,v）格式数据集中的键
+
+***
+> values\
+> 返回RDD中（K,v）格式数据集中的值
+
+***
+> sortByKey()\
+> 返回提个根据key排序的RDD
+
+***
+> sortBy(func)
+> 返回按func排序后的RDD
+
+***
+> mapValues(func)
+> 对RDD中的（K，v）中的v进行func操作
+
+***
+> join()
+> 表示内连接，对于给定的两个输入数据集（K，V1）和（K,V2）,只有两个数据集都存在的key才会被输出，得到（K,(V1,V2)）的结果
+
+***
+> combineByKey\
+> combineByKey(createCombiner,mergeValue,mergeCombiners,partitioner,mapSideCombine)中的各个参数的含义如下:\
+> createCombiner:在第一次遇到key时创建组合函数，将RDD数据集中的V类型值转换C类型值（V=>C）;\
 > 
+
+
+
+
+
 
 
 
