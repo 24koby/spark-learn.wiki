@@ -1,6 +1,6 @@
 # 一 spark设计与运行原理
 ## 1 Spark简介
-Spark是由美国加州大学伯克利分校AMP实验室于2009年开发，是基于内存计算的大数据并行框架，可用于构建大型的、低延时的数据分析应用程序。2013年成为Apache下的开源项目，
+Spark是由美国加州大学伯克利分校AMP实验室于2009年开发，是基于内存计算的大数据并行框架，可用于构建大型的、低延时的数据分析应用程序。2013年成为Apache下的开源项目。Apache Spark是一种快速通用的集群计算系统。它提供Java，Scala，Python和R中的高级API，以及支持通用执行图的优化引擎。它还支持一组丰富的更高级别的工具，包括Spark SQL用于SQL和结构化数据的处理，MLlib机器学习，GraphX用于图形处理和Spark Streaming。
 ## 2 Spark特点
 * 运行速度快：Spark主要使用先进的有向无环图DAG执行引擎，以支持循环数据流和内存计算，基于内存的执行速度比Hadoop MapReduce快上百倍，基于磁盘的执行速度也能快十倍。
 * 容易使用：Spark支持Scala、Java、R和Python等语言，简洁的API设计有助于用户轻松构建并行程序，并且可以通过Spark Shell进行交互式编程。
@@ -30,6 +30,49 @@ Spark组件包含Spark Core、Spark SQL、Spark Streaming、MLlib和GraphX等。
 * Spark Streaming:Spark Streaming是一种流计算框架，可以支持高吞吐量，可容错处理的实时流数据处理，其核心思路就是将流数据分解成一系列短小的批处理作业，每个短小的批处理作业可以使用Spark Core进行快速处理。Spark Streaming支持多种数据输入源，如Kafka、Flume和Tcp套接字等。
 * MLlib(机器学习):MLlib提供了常用机器学习算法的实现，包括聚类、分类、回归、协同过滤等，降低了机器学习的门槛，开发人员只要具备一定的理论知识就能进行机器学习方面的工作。
 * GraphX(图计算)：GraphX是Spark中用于图计算的API，可以认为是Pregel在Spark上的重写和优化，GraphX性能良好，拥有丰富的功能和运算符，能在海量数据上自如的运行复杂的图算法。
+
+# 二 Spark的安装与运行
+## 2 运行实例
+Spark附带了几个示例程序。Scala，Java，Python和R示例都在 examples/src/main目录中。要运行其中一个Java或Scala示例程序，请 bin/run-example <class> [params]在顶级Spark目录中使用。（在幕后，这将调用用于启动应用程序的更通用的 spark-submit脚本）。例如，
+
+***
+
+`./bin/run-example SparkPi 10`
+
+***
+您还可以通过Scala shell的修改版本以交互方式运行Spark。这是学习框架的好方法：
+
+***
+./bin/spark-shell --master local[2]
+
+***
+该--master选项指定分布式集群的URL，或者local使用一个线程local[N]在本地运行，或者使用N个线程在本地运行。您应该从使用local测试开始 。有关选项的完整列表，请使用该--help选项运行Spark shell 。
+
+***
+./bin/spark-shell --master spark://hostname:7077
+***
+--master参数指master-url,它表明的Spark的运行模式，值可以为如下所示：
+***
+
+
+### Spark的运行模式
+
+***
+> local 单机模式，常用于本地开发\
+***
+> Standalone模式：Spark自带的资源调度管理服务
+***
+> Mesos模式：Mesos是另一种资源调度管理框架，可以为运行在它上面的Spark提供服务。
+***
+> Yarn模式：yarn是Hadoop中用于资源调度管理的框架，它也可以为Spark提供资源调度服务。
+***
+> local 使用一个Worker线程本地化运行Spark\
+> local[*] 使用与逻辑CPU个数相同数量的线程来本地化运行Spark(逻辑Cpu个数等于物理Cpu个数乘以每个物理Cpu包含的核心数)\
+> local[K] 使用K个Worker线程来本地化运行Spark（理想情况下，K应该根据运行机器的Cpu核心数来确定）\
+> spark://host:port Spark采用独立集群模式，连接到指定的Spark集群，默认端口是7077\
+> yarn-client Spark采用Yarn集群模式，以客户端模式连接Yarn集群，集群的位置可以再HADOOP_CONF_DIR环境变量中找到；当用户提交了作业后，不能关掉Client,Driver Program驻留在Client
+
+
 
 # 二 RDD的设计与原理
 
