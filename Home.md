@@ -58,8 +58,9 @@ Spark附带了几个示例程序。Scala，Java，Python和R示例都在 example
 > local[K] 使用K个Worker线程来本地化运行Spark（理想情况下，K应该根据运行机器的Cpu核心数来确定）\
 > spark://host:port Spark采用独立集群模式，连接到指定的Spark集群，默认端口是7077\
 > yarn-client Spark采用Yarn集群模式，以客户端模式连接Yarn集群，集群的位置可以再HADOOP_CONF_DIR环境变量中找到；当用户提交了作业后，不能关掉Client,Driver Program驻留在Client\
+< yarn-cluster Spark采用Yarn集群模式，以集群模式连接Yarn集群，集群的位置可以再HADOOP_CONF_DIR环境变量中找到;当用户提交了作业后，就可以关掉Client，作业会继续在Yarn上运行，该模式不适合运行交互类型的作业，常用于企业生产环境\
+< mesos://host:port Spark采用Mesos集群模式，连接到指定的Mesos集群，默认端口是5050
 ***
-
 
 
 ### Spark的运行模式
