@@ -53,6 +53,13 @@ Spark附带了几个示例程序。Scala，Java，Python和R示例都在 example
 ***
 --master参数指master-url,它表明的Spark的运行模式，值可以为如下所示：
 ***
+> local 使用一个Worker线程本地化运行Spark\
+> local[*] 使用与逻辑CPU个数相同数量的线程来本地化运行Spark(逻辑Cpu个数等于物理Cpu个数乘以每个物理Cpu包含的核心数)\
+> local[K] 使用K个Worker线程来本地化运行Spark（理想情况下，K应该根据运行机器的Cpu核心数来确定）\
+> spark://host:port Spark采用独立集群模式，连接到指定的Spark集群，默认端口是7077\
+> yarn-client Spark采用Yarn集群模式，以客户端模式连接Yarn集群，集群的位置可以再HADOOP_CONF_DIR环境变量中找到；当用户提交了作业后，不能关掉Client,Driver Program驻留在Client\
+***
+
 
 
 ### Spark的运行模式
@@ -66,11 +73,6 @@ Spark附带了几个示例程序。Scala，Java，Python和R示例都在 example
 ***
 > Yarn模式：yarn是Hadoop中用于资源调度管理的框架，它也可以为Spark提供资源调度服务。
 ***
-> local 使用一个Worker线程本地化运行Spark\
-> local[*] 使用与逻辑CPU个数相同数量的线程来本地化运行Spark(逻辑Cpu个数等于物理Cpu个数乘以每个物理Cpu包含的核心数)\
-> local[K] 使用K个Worker线程来本地化运行Spark（理想情况下，K应该根据运行机器的Cpu核心数来确定）\
-> spark://host:port Spark采用独立集群模式，连接到指定的Spark集群，默认端口是7077\
-> yarn-client Spark采用Yarn集群模式，以客户端模式连接Yarn集群，集群的位置可以再HADOOP_CONF_DIR环境变量中找到；当用户提交了作业后，不能关掉Client,Driver Program驻留在Client
 
 
 
